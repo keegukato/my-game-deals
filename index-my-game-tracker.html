@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PC Game Deals &amp; Giveaways Tracker — Malaysia (MYR)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Top Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-semibold text-slate-900 truncate">PC Game Deals &amp; Giveaways</h1>
+          <p class="text-xs text-slate-500 truncate">Malaysia (MYR) • Freebies &amp; Discounts Live Tracker</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnSyncModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+          <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Sheets Sync</span>
+        </button>
+
+        <label for="csvImportInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Import CSV</span>
+          <input id="csvImportInput" type="file" accept=".csv,text/csv" class="hidden" />
+        </label>
+
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Export CSV</span>
+        </button>
+
+        <button id="btnAddGiveaway" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add Deal</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- KPI Scorecards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Active Deals</p>
+        <p id="kpiActiveCount" class="mt-1.5 text-2xl font-bold text-slate-900 tabular-nums">0</p>
+        <p id="kpiTotalTracked" class="mt-1 text-xs text-slate-500">0 free • 0 discounted</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Active Savings (MYR)</p>
+        <p id="kpiActiveValue" class="mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">RM 0.00</p>
+        <p class="mt-1 text-xs text-slate-500">Total discount off retail</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Claimed / Bought</p>
+        <p id="kpiClaimedCount" class="mt-1.5 text-2xl font-bold text-slate-900 tabular-nums">0</p>
+        <p id="kpiClaimRate" class="mt-1 text-xs text-slate-500">0% of tracked</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Total Saved (MYR)</p>
+        <p id="kpiSavedValue" class="mt-1.5 text-2xl font-bold text-emerald-700 tabular-nums">RM 0.00</p>
+        <p class="mt-1 text-xs text-slate-500">Rate ref: 1 USD = RM 4.1509</p>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <!-- Tracker Table & Filters (2/3 width) -->
+      <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-semibold text-slate-900">Deals &amp; Giveaways Log</h2>
+            <span id="filterSummary" class="text-xs text-slate-500">Showing 0 entries</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <input id="searchInput" type="text" placeholder="Search title or genre..." class="sm:col-span-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+
+            <select id="filterDealType" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="All">All Deal Types</option>
+              <option value="Free">Free Only</option>
+              <option value="Discount">Discounts Only</option>
+            </select>
+
+            <select id="filterStorefront" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="All">All Storefronts</option>
+              <option value="Epic Games Store">Epic Games Store</option>
+              <option value="Steam">Steam</option>
+              <option value="GOG">GOG</option>
+              <option value="Humble Bundle">Humble Bundle</option>
+              <option value="Fanatical">Fanatical</option>
+              <option value="Other">Other</option>
+            </select>
+
+            <select id="filterStatus" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Expired">Expired</option>
+            </select>
+
+            <select id="filterClaimed" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="All">All Claim States</option>
+              <option value="Unclaimed">Unclaimed Only</option>
+              <option value="Claimed">Claimed Only</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Game</th>
+                <th class="py-3 px-3">Storefront</th>
+                <th class="py-3 px-3 text-right">Deal Price (MYR)</th>
+                <th class="py-3 px-3">Deadline</th>
+                <th class="py-3 px-3">Status</th>
+                <th class="py-3 px-3 text-center">Claimed</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div id="mobileCards" class="md:hidden divide-y divide-slate-100"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden p-10 text-center">
+          <p class="text-sm font-medium text-slate-700">No deals match your current filters.</p>
+          <p class="text-xs text-slate-500 mt-1">Try clearing filters or click "Add Deal" to log a new freebie or discount.</p>
+        </div>
+      </div>
+
+      <!-- Supplementary Visual & Quick Stats (1/3 width) -->
+      <div class="space-y-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Savings by Storefront</h2>
+              <p class="text-xs text-slate-500">Active savings across free &amp; discounted deals (MYR)</p>
+            </div>
+          </div>
+          <div class="relative h-64">
+            <canvas id="storefrontChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-slate-900">Quick Storefront Counts</h3>
+            <button id="btnResetDemo" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline">Reset defaults</button>
+          </div>
+          <div id="storefrontBreakdown" class="space-y-2 text-sm"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Deal Modal -->
+  <div id="entryModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="modalTitle" class="text-base font-semibold text-slate-900">Add Deal</h3>
+        <button id="btnCloseModal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="entryForm" class="p-5 space-y-4">
+        <input id="fieldId" type="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label for="fieldTitle" class="block text-xs font-medium text-slate-700 mb-1">Game Title *</label>
+            <input id="fieldTitle" type="text" required placeholder="e.g. Blasphemous" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div>
+            <label for="fieldDealType" class="block text-xs font-medium text-slate-700 mb-1">Deal Type *</label>
+            <select id="fieldDealType" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="Free">Free Giveaway (100% Off)</option>
+              <option value="Discount">Discounted Game</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldStorefront" class="block text-xs font-medium text-slate-700 mb-1">Storefront *</label>
+            <select id="fieldStorefront" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="Epic Games Store">Epic Games Store</option>
+              <option value="Steam">Steam</option>
+              <option value="GOG">GOG</option>
+              <option value="Humble Bundle">Humble Bundle</option>
+              <option value="Fanatical">Fanatical</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldPriceMyr" class="block text-xs font-medium text-slate-700 mb-1">Normal Price (MYR) *</label>
+            <input id="fieldPriceMyr" type="number" step="0.01" min="0" required placeholder="82.98" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div>
+            <label for="fieldSalePriceMyr" class="block text-xs font-medium text-slate-700 mb-1">Sale Price (MYR)</label>
+            <input id="fieldSalePriceMyr" type="number" step="0.01" min="0" value="0.00" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 disabled:bg-slate-100 disabled:text-slate-500" />
+          </div>
+
+          <div>
+            <label for="fieldUsdHelper" class="block text-xs font-medium text-slate-500 mb-1">Normal USD Convert (×4.1509)</label>
+            <input id="fieldUsdHelper" type="number" step="0.01" min="0" placeholder="Optional e.g. 19.99" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div>
+            <label for="fieldSaleUsdHelper" class="block text-xs font-medium text-slate-500 mb-1">Sale USD Convert (×4.1509)</label>
+            <input id="fieldSaleUsdHelper" type="number" step="0.01" min="0" placeholder="Optional e.g. 1.99" class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 disabled:bg-slate-100" />
+          </div>
+
+          <div>
+            <label for="fieldGenre" class="block text-xs font-medium text-slate-700 mb-1">Genre</label>
+            <input id="fieldGenre" type="text" placeholder="e.g. Action / RPG" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div>
+            <label for="fieldStatus" class="block text-xs font-medium text-slate-700 mb-1">Status</label>
+            <select id="fieldStatus" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="Active">Active</option>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Expired">Expired</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldAvailability" class="block text-xs font-medium text-slate-700 mb-1">Malaysia Availability</label>
+            <select id="fieldAvailability" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="Available (Global / MY)">Available (Global / MY)</option>
+              <option value="Available (MY Storefront)">Available (MY Storefront)</option>
+              <option value="Unavailable">Unavailable</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fieldDeadline" class="block text-xs font-medium text-slate-700 mb-1">Deal / Claim Deadline</label>
+            <input id="fieldDeadline" type="text" placeholder="YYYY-MM-DD or Limited time" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div>
+            <label for="fieldStartDate" class="block text-xs font-medium text-slate-700 mb-1">Start Date</label>
+            <input id="fieldStartDate" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="fieldClaimUrl" class="block text-xs font-medium text-slate-700 mb-1">Direct Store / Claim Link (https://...)</label>
+            <input id="fieldClaimUrl" type="url" placeholder="https://store.steampowered.com/app/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="fieldNotes" class="block text-xs font-medium text-slate-700 mb-1">Notes</label>
+            <textarea id="fieldNotes" rows="2" placeholder="Optional deadline time (MYT) or edition details..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button id="btnCancelModal" type="button" class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-700 text-white hover:bg-emerald-800">Save Deal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Google Sheets Sync Modal -->
+  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Google Sheets Live Sync (Optional)</h3>
+        <button id="btnCloseSyncModal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm">
+        <p class="text-slate-600">
+          Your tracker saves automatically in this browser. To sync live with your Google Sheet, deploy the Apps Script snippet below as a Web App (<em>Anyone</em> access) and paste its <code class="text-xs bg-slate-100 px-1 py-0.5 rounded">https://script.google.com/macros/s/.../exec</code> URL here.
+        </p>
+
+        <div>
+          <label for="syncUrlInput" class="block text-xs font-medium text-slate-700 mb-1">Apps Script Web App URL</label>
+          <input id="syncUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="btnSaveSyncUrl" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 text-white hover:bg-slate-800">Save URL</button>
+          <button id="btnPullFromSheet" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-700 text-white hover:bg-emerald-800">Pull from Sheet</button>
+          <button id="btnPushToSheet" type="button" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-emerald-700 text-emerald-700 hover:bg-emerald-50">Push to Sheet</button>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700">Google Apps Script Endpoint (Extensions &gt; Apps Script)</span>
+            <button id="btnCopyAppsScript" type="button" class="text-xs font-medium text-emerald-700 hover:underline">Copy code</button>
+          </div>
+          <pre id="appsScriptSnippet" class="text-[11px] leading-relaxed text-slate-700 overflow-x-auto bg-white p-2.5 rounded-lg border border-slate-200">function doGet() {
+  const s = SpreadsheetApp.getActive().getSheetByName("Giveaways Tracker");
+  const rows = s.getDataRange().getValues().slice(1);
+  const formulas = s.getRange(2, 11, Math.max(rows.length, 1), 1).getFormulas();
+  const data = rows.filter(r => r[0]).map((r, i) => {
+    const m = (formulas[i][0] || "").match(/HYPERLINK\("([^"]+)"/i);
+    return {
+      title: r[0], storefront: r[1], genre: r[2], priceMYR: Number(r[3]) || 0,
+      status: r[4], startDate: String(r[5]).slice(0, 10), deadline: String(r[6]).slice(0, 10),
+      availability: r[7], claimed: String(r[8]).toLowerCase() === "yes",
+      lastChecked: String(r[9]).slice(0, 10), claimUrl: m ? m[1] : String(r[10] || ""), notes: r[11] || ""
+    };
+  });
+  return ContentService.createTextOutput(JSON.stringify({ items: data }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  const s = SpreadsheetApp.getActive().getSheetByName("Giveaways Tracker");
+  if (s.getLastRow() > 1) s.getRange(2, 1, s.getLastRow() - 1, 12).clearContent();
+  const rows = (payload.items || []).map(it => [
+    it.title, it.storefront, it.genre, Number(it.priceMYR) || 0, it.status,
+    it.startDate, it.deadline, it.availability, it.claimed ? "Yes" : "No",
+    it.lastChecked, it.claimUrl ? '=HYPERLINK("' + it.claimUrl + '","Link")' : "", it.notes || ""
+  ]);
+  if (rows.length) s.getRange(2, 1, rows.length, 12).setValues(rows);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: rows.length }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+    <span id="toastMessage">Saved</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "my_pc_game_deals_tracker_v2";
+      const LEGACY_KEY = "my_free_games_tracker_v1";
+      const SYNC_URL_KEY = "my_free_games_sync_url_v1";
+      const USD_TO_MYR = 4.1509;
+
+      const DEFAULT_ITEMS = [
+        {
+          id: "g-escape-initiative",
+          title: "Escape Initiative",
+          dealType: "Free",
+          storefront: "Steam",
+          genre: "Action Precision Platformer",
+          priceMYR: 33.17,
+          salePriceMYR: 0,
+          status: "Active",
+          startDate: "2026-12-08",
+          deadline: "2026-12-23",
+          availability: "Available (Global / MY)",
+          claimed: false,
+          lastChecked: "2026-12-10",
+          claimUrl: "https://store.steampowered.com/app/1282110/Escape_Initiative/",
+          notes: "Normal price $7.99 USD (RM 33.17); going paid Dec 24, 2026."
+        },
+        {
+          id: "g-strange-antiquities",
+          title: "Strange Antiquities",
+          dealType: "Free",
+          storefront: "Epic Games Store",
+          genre: "Occult Puzzle / Indie",
+          priceMYR: 74.67,
+          salePriceMYR: 0,
+          status: "Active",
+          startDate: "2026-12-03",
+          deadline: "2026-12-10",
+          availability: "Available (MY Storefront)",
+          claimed: false,
+          lastChecked: "2026-12-10",
+          claimUrl: "https://store.epicgames.com/p/strange-antiquities-e37660?lang=ms",
+          notes: "Free on Epic Malaysia until Dec 11, 2026 at 12:00 AM MYT."
+        },
+        {
+          id: "g-die-young",
+          title: "Die Young",
+          dealType: "Free",
+          storefront: "Other",
+          genre: "Survival Action-Adventure",
+          priceMYR: 82.98,
+          salePriceMYR: 0,
+          status: "Active",
+          startDate: "2026-12-03",
+          deadline: "No end date",
+          availability: "Available (Global / MY)",
+          claimed: false,
+          lastChecked: "2026-12-10",
+          claimUrl: "https://evoseedbox.com/freegameloot/archive/2026-12/",
+          notes: "Normal price $19.99 USD (RM 82.98); free to keep on IndieGala."
+        },
+        {
+          id: "d-metro-last-light",
+          title: "Metro: Last Light Redux",
+          dealType: "Discount",
+          storefront: "GOG",
+          genre: "FPS / Story-Driven",
+          priceMYR: 82.98,
+          salePriceMYR: 8.26,
+          status: "Active",
+          startDate: "2026-12-08",
+          deadline: "Limited time",
+          availability: "Available (Global / MY)",
+          claimed: false,
+          lastChecked: "2026-12-10",
+          claimUrl: "https://www.gog.com/en/",
+          notes: "90% off ($1.99 USD vs $19.99 USD), DRM-free."
+        },
+        {
+          id: "d-blasphemous",
+          title: "Blasphemous",
+          dealType: "Discount",
+          storefront: "GOG",
+          genre: "Action Platformer / Metroidvania",
+          priceMYR: 103.73,
+          salePriceMYR: 10.38,
+          status: "Active",
+          startDate: "2026-12-08",
+          deadline: "Limited time",
+          availability: "Available (Global / MY)",
+          claimed: false,
+          lastChecked: "2026-12-10",
+          claimUrl: "https://games.gg/lists/deals/gog/",
+          notes: "90% off ($2.50 USD vs $24.99 USD), DRM-free."
+        },
+        {
+          id: "d-darkwood",
+          title: "Darkwood",
+          dealType: "Discount",
+          storefront: "GOG",
+          genre: "Top-Down Survival Horror",
+          priceMYR: 82.98,
+          salePriceMYR: 8.30,
+          status: "Active",
+          startDate: "2026-12-08",
+          deadline: "Limited time",
+          availability: "Available (Global / MY)",
+          claimed: false,
+          lastChecked: "2026-12-10",
+          claimUrl: "https://games.gg/lists/deals/gog/",
+          notes: "90% off ($2.00 USD vs $19.99 USD), DRM-free."
+        }
+      ];
+
+      const STOREFRONTS = ["Epic Games Store", "Steam", "GOG", "Humble Bundle", "Fanatical", "Other"];
+
+      let items = loadItems();
+      let syncUrl = loadSyncUrl();
+      let chartInstance = null;
+      let toastTimer = null;
+      let pendingDeleteId = null;
+
+      function normalizeItem(it) {
+        const dealType = it.dealType === "Discount" ? "Discount" : "Free";
+        const priceMYR = Math.max(0, Number(it.priceMYR) || 0);
+        const salePriceMYR = dealType === "Free" ? 0 : Math.max(0, Number(it.salePriceMYR) || 0);
+        return {
+          ...it,
+          dealType,
+          priceMYR,
+          salePriceMYR
+        };
+      }
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) return parsed.map(normalizeItem);
+          }
+          const legacyRaw = localStorage.getItem(LEGACY_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            if (Array.isArray(legacy) && legacy.length) {
+              const migrated = legacy.map((it) => normalizeItem({ ...it, dealType: "Free", salePriceMYR: 0 }));
+              const existingTitles = new Set(migrated.map((m) => m.title.toLowerCase()));
+              DEFAULT_ITEMS.forEach((def) => {
+                if (def.dealType === "Discount" && !existingTitles.has(def.title.toLowerCase())) {
+                  migrated.push(def);
+                }
+              });
+              return migrated;
+            }
+          }
+          return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        }
+      }
+
+      function saveItems() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {
+          // Storage disabled in restricted context
+        }
+      }
+
+      function loadSyncUrl() {
+        try {
+          return localStorage.getItem(SYNC_URL_KEY) || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function saveSyncUrl(url) {
+        syncUrl = url;
+        try {
+          localStorage.setItem(SYNC_URL_KEY, url);
+        } catch (e) {
+          // Ignore storage error
+        }
+      }
+
+      function formatRM(val) {
+        const num = Number(val) || 0;
+        return "RM " + num.toFixed(2);
+      }
+
+      function getSavings(item) {
+        const normal = Number(item.priceMYR) || 0;
+        const sale = item.dealType === "Free" ? 0 : (Number(item.salePriceMYR) || 0);
+        return Math.max(0, normal - sale);
+      }
+
+      function getDiscountPct(item) {
+        if (item.dealType === "Free") return 100;
+        const normal = Number(item.priceMYR) || 0;
+        const sale = Number(item.salePriceMYR) || 0;
+        if (normal <= 0) return 0;
+        return Math.max(0, Math.min(100, Math.round(((normal - sale) / normal) * 100)));
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        const toastMsg = document.getElementById("toastMessage");
+        toastMsg.textContent = msg;
+        toast.classList.remove("hidden");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add("hidden");
+        }, 2800);
+      }
+
+      function getFilteredItems() {
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const dealType = document.getElementById("filterDealType").value;
+        const store = document.getElementById("filterStorefront").value;
+        const status = document.getElementById("filterStatus").value;
+        const claimed = document.getElementById("filterClaimed").value;
+
+        return items.filter((item) => {
+          if (q && !item.title.toLowerCase().includes(q) && !(item.genre || "").toLowerCase().includes(q)) {
+            return false;
+          }
+          if (dealType !== "All" && item.dealType !== dealType) return false;
+          if (store !== "All" && item.storefront !== store) return false;
+          if (status !== "All" && item.status !== status) return false;
+          if (claimed === "Claimed" && !item.claimed) return false;
+          if (claimed === "Unclaimed" && item.claimed) return false;
+          return true;
+        });
+      }
+
+      function renderKPIs() {
+        const activeItems = items.filter((i) => i.status === "Active");
+        const activeFree = activeItems.filter((i) => i.dealType === "Free").length;
+        const activeDisc = activeItems.filter((i) => i.dealType === "Discount").length;
+        const claimedItems = items.filter((i) => i.claimed);
+        const activeSavings = activeItems.reduce((sum, i) => sum + getSavings(i), 0);
+        const savedVal = claimedItems.reduce((sum, i) => sum + getSavings(i), 0);
+        const pct = items.length ? Math.round((claimedItems.length / items.length) * 100) : 0;
+
+        document.getElementById("kpiActiveCount").textContent = String(activeItems.length);
+        document.getElementById("kpiTotalTracked").textContent = `${activeFree} free • ${activeDisc} discounted`;
+        document.getElementById("kpiActiveValue").textContent = formatRM(activeSavings);
+        document.getElementById("kpiClaimedCount").textContent = String(claimedItems.length);
+        document.getElementById("kpiClaimRate").textContent = `${pct}% of ${items.length} tracked`;
+        document.getElementById("kpiSavedValue").textContent = formatRM(savedVal);
+      }
+
+      function renderStorefrontBreakdown() {
+        const container = document.getElementById("storefrontBreakdown");
+        container.innerHTML = STOREFRONTS.map((sf) => {
+          const matching = items.filter((i) => i.storefront === sf);
+          const activeCount = matching.filter((i) => i.status === "Active").length;
+          const totalSavings = matching.reduce((s, i) => s + getSavings(i), 0);
+          return `
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+              <span class="text-slate-700 font-medium">${escapeHtml(sf)}</span>
+              <span class="text-xs text-slate-500 tabular-nums">${activeCount} active • ${formatRM(totalSavings)} saved</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderChart() {
+        const canvas = document.getElementById("storefrontChart");
+        if (!canvas || typeof Chart === "undefined") return;
+
+        const freeValues = STOREFRONTS.map((sf) =>
+          items
+            .filter((i) => i.storefront === sf && i.status === "Active" && i.dealType === "Free")
+            .reduce((s, i) => s + getSavings(i), 0)
+        );
+        const discountValues = STOREFRONTS.map((sf) =>
+          items
+            .filter((i) => i.storefront === sf && i.status === "Active" && i.dealType === "Discount")
+            .reduce((s, i) => s + getSavings(i), 0)
+        );
+
+        if (chartInstance) {
+          chartInstance.data.datasets[0].data = freeValues;
+          chartInstance.data.datasets[1].data = discountValues;
+          chartInstance.update();
+          return;
+        }
+
+        chartInstance = new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels: STOREFRONTS.map((s) => (s === "Epic Games Store" ? "Epic Games" : s)),
+            datasets: [
+              {
+                label: "Freebies (MYR)",
+                data: freeValues,
+                backgroundColor: "#047857",
+                borderRadius: 4
+              },
+              {
+                label: "Discounts Saved (MYR)",
+                data: discountValues,
+                backgroundColor: "#0284c7",
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: "bottom",
+                labels: { boxWidth: 10, font: { size: 11 } }
+              },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: RM ${Number(ctx.raw || 0).toFixed(2)}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                stacked: true,
+                beginAtZero: true,
+                ticks: {
+                  callback: (v) => "RM " + v
+                },
+                grid: { color: "#f1f5f9" }
+              },
+              y: {
+                stacked: true,
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      function statusBadgeClass(status) {
+        if (status === "Active") return "bg-emerald-50 text-emerald-800 border-emerald-200";
+        if (status === "Upcoming") return "bg-amber-50 text-amber-800 border-amber-200";
+        return "bg-slate-100 text-slate-600 border-slate-200";
+      }
+
+      function dealBadgeHtml(item) {
+        const pct = getDiscountPct(item);
+        if (item.dealType === "Free") {
+          return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">FREE</span>`;
+        }
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800">-${pct}%</span>`;
+      }
+
+      function priceCellHtml(item) {
+        if (item.dealType === "Free") {
+          return `
+            <div class="font-semibold text-emerald-700 tabular-nums">FREE</div>
+            <div class="text-[11px] text-slate-400 line-through tabular-nums">${formatRM(item.priceMYR)}</div>
+          `;
+        }
+        return `
+          <div class="font-semibold text-sky-700 tabular-nums">${formatRM(item.salePriceMYR)}</div>
+          <div class="text-[11px] text-slate-400 line-through tabular-nums">${formatRM(item.priceMYR)}</div>
+        `;
+      }
+
+      function renderRows() {
+        const filtered = getFilteredItems();
+        document.getElementById("filterSummary").textContent = `Showing ${filtered.length} of ${items.length} entries`;
+
+        const tbody = document.getElementById("tableBody");
+        const mobile = document.getElementById("mobileCards");
+        const empty = document.getElementById("emptyState");
+
+        if (!filtered.length) {
+          tbody.innerHTML = "";
+          mobile.innerHTML = "";
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        tbody.innerHTML = filtered.map((item) => {
+          const isDeletePending = pendingDeleteId === item.id;
+          return `
+            <tr class="hover:bg-slate-50/70 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-medium text-slate-900">${escapeHtml(item.title)}</span>
+                  ${dealBadgeHtml(item)}
+                </div>
+                <div class="text-xs text-slate-500">${escapeHtml(item.genre || "PC Game")} • ${escapeHtml(item.availability || "MY")}</div>
+              </td>
+              <td class="py-3 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(item.storefront)}</td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">${priceCellHtml(item)}</td>
+              <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.deadline || "No end date")}</td>
+              <td class="py-3 px-3">
+                <select data-action="status" data-id="${escapeHtml(item.id)}" class="text-xs font-medium rounded-full px-2.5 py-1 border ${statusBadgeClass(item.status)} focus:outline-none">
+                  <option value="Active" ${item.status === "Active" ? "selected" : ""}>Active</option>
+                  <option value="Upcoming" ${item.status === "Upcoming" ? "selected" : ""}>Upcoming</option>
+                  <option value="Expired" ${item.status === "Expired" ? "selected" : ""}>Expired</option>
+                </select>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <button data-action="toggle-claim" data-id="${escapeHtml(item.id)}" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-full border transition ${item.claimed ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"}">
+                  ${item.claimed ? "Claimed ✓" : "Claim"}
+                </button>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+                ${item.claimUrl ? `<a href="${escapeHtml(item.claimUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-medium text-emerald-700 hover:underline">Open</a>` : ""}
+                <button data-action="edit" data-id="${escapeHtml(item.id)}" type="button" class="text-xs font-medium text-slate-600 hover:text-slate-900">Edit</button>
+                <button data-action="delete" data-id="${escapeHtml(item.id)}" type="button" class="text-xs font-medium ${isDeletePending ? "text-red-700 font-semibold" : "text-slate-400 hover:text-red-600"}">${isDeletePending ? "Confirm?" : "Delete"}</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        mobile.innerHTML = filtered.map((item) => {
+          const isDeletePending = pendingDeleteId === item.id;
+          return `
+            <div class="p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-semibold text-slate-900">${escapeHtml(item.title)}</span>
+                    ${dealBadgeHtml(item)}
+                  </div>
+                  <div class="text-xs text-slate-500">${escapeHtml(item.storefront)} • ${escapeHtml(item.genre || "PC Game")}</div>
+                </div>
+                <div class="text-right shrink-0">${priceCellHtml(item)}</div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-500">Deadline: ${escapeHtml(item.deadline || "No end date")}</span>
+                <span class="text-slate-500">${escapeHtml(item.availability || "MY")}</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-2">
+                  <select data-action="status" data-id="${escapeHtml(item.id)}" class="text-xs font-medium rounded-full px-2.5 py-1 border ${statusBadgeClass(item.status)}">
+                    <option value="Active" ${item.status === "Active" ? "selected" : ""}>Active</option>
+                    <option value="Upcoming" ${item.status === "Upcoming" ? "selected" : ""}>Upcoming</option>
+                    <option value="Expired" ${item.status === "Expired" ? "selected" : ""}>Expired</option>
+                  </select>
+                  <button data-action="toggle-claim" data-id="${escapeHtml(item.id)}" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-full border ${item.claimed ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-slate-600 border-slate-300"}">
+                    ${item.claimed ? "Claimed ✓" : "Claim"}
+                  </button>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  ${item.claimUrl ? `<a href="${escapeHtml(item.claimUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-emerald-700">Open</a>` : ""}
+                  <button data-action="edit" data-id="${escapeHtml(item.id)}" type="button" class="text-xs font-medium text-slate-600">Edit</button>
+                  <button data-action="delete" data-id="${escapeHtml(item.id)}" type="button" class="text-xs font-medium ${isDeletePending ? "text-red-700 font-semibold" : "text-slate-400"}">${isDeletePending ? "Confirm?" : "Delete"}</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderRows();
+        renderStorefrontBreakdown();
+        renderChart();
+      }
+
+      function syncSalePriceFieldState() {
+        const isFree = document.getElementById("fieldDealType").value === "Free";
+        const saleInput = document.getElementById("fieldSalePriceMyr");
+        const saleUsdInput = document.getElementById("fieldSaleUsdHelper");
+        if (isFree) {
+          saleInput.value = "0.00";
+          saleInput.disabled = true;
+          saleUsdInput.value = "";
+          saleUsdInput.disabled = true;
+        } else {
+          saleInput.disabled = false;
+          saleUsdInput.disabled = false;
+        }
+      }
+
+      function openEntryModal(item) {
+        const modal = document.getElementById("entryModal");
+        const today = new Date().toISOString().slice(0, 10);
+        document.getElementById("modalTitle").textContent = item ? "Edit Deal" : "Add Deal";
+        document.getElementById("fieldId").value = item ? item.id : "";
+        document.getElementById("fieldTitle").value = item ? item.title : "";
+        document.getElementById("fieldDealType").value = item ? item.dealType : "Free";
+        document.getElementById("fieldStorefront").value = item ? item.storefront : "Epic Games Store";
+        document.getElementById("fieldGenre").value = item ? item.genre : "";
+        document.getElementById("fieldPriceMyr").value = item ? item.priceMYR : "";
+        document.getElementById("fieldSalePriceMyr").value = item ? (item.salePriceMYR ?? 0) : "0.00";
+        document.getElementById("fieldUsdHelper").value = "";
+        document.getElementById("fieldSaleUsdHelper").value = "";
+        document.getElementById("fieldStatus").value = item ? item.status : "Active";
+        document.getElementById("fieldAvailability").value = item ? item.availability : "Available (Global / MY)";
+        document.getElementById("fieldStartDate").value = item ? item.startDate : today;
+        document.getElementById("fieldDeadline").value = item ? item.deadline : "";
+        document.getElementById("fieldClaimUrl").value = item ? item.claimUrl : "";
+        document.getElementById("fieldNotes").value = item ? item.notes : "";
+        syncSalePriceFieldState();
+        modal.classList.remove("hidden");
+      }
+
+      function closeEntryModal() {
+        document.getElementById("entryModal").classList.add("hidden");
+      }
+
+      function handleRowAction(e) {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const idx = items.findIndex((i) => i.id === id);
+        if (idx === -1) return;
+
+        if (action === "toggle-claim") {
+          items[idx].claimed = !items[idx].claimed;
+          items[idx].lastChecked = new Date().toISOString().slice(0, 10);
+          saveItems();
+          renderAll();
+          showToast(items[idx].claimed ? `Marked "${items[idx].title}" as claimed` : `Marked "${items[idx].title}" as unclaimed`);
+        } else if (action === "edit") {
+          openEntryModal(items[idx]);
+        } else if (action === "delete") {
+          if (pendingDeleteId !== id) {
+            pendingDeleteId = id;
+            renderRows();
+            return;
+          }
+          const removedTitle = items[idx].title;
+          items.splice(idx, 1);
+          pendingDeleteId = null;
+          saveItems();
+          renderAll();
+          showToast(`Removed "${removedTitle}"`);
+        }
+      }
+
+      function handleRowChange(e) {
+        const sel = e.target.closest("select[data-action='status']");
+        if (!sel) return;
+        const id = sel.dataset.id;
+        const item = items.find((i) => i.id === id);
+        if (!item) return;
+        item.status = sel.value;
+        item.lastChecked = new Date().toISOString().slice(0, 10);
+        saveItems();
+        renderAll();
+        showToast(`Updated "${item.title}" to ${item.status}`);
+      }
+
+      function exportCsv() {
+        const headers = [
+          "Game Title", "Storefront", "Genre", "Normal Price (MYR)", "Status",
+          "Start Date", "Claim Deadline", "Malaysia Availability", "Claimed",
+          "Last Checked", "Claim Link", "Notes", "Deal Type", "Sale Price (MYR)"
+        ];
+        const escapeCsv = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
+        const rows = items.map((it) => [
+          it.title, it.storefront, it.genre, Number(it.priceMYR || 0).toFixed(2),
+          it.status, it.startDate, it.deadline, it.availability,
+          it.claimed ? "Yes" : "No", it.lastChecked, it.claimUrl, it.notes,
+          it.dealType, Number(it.salePriceMYR || 0).toFixed(2)
+        ].map(escapeCsv).join(","));
+
+        const csv = [headers.map(escapeCsv).join(","), ...rows].join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pc_game_deals_malaysia.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported CSV");
+      }
+
+      function parseCsvLine(line) {
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = !inQuotes;
+          } else if (ch === "," && !inQuotes) {
+            out.push(cur);
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function importCsvFile(file) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const text = String(ev.target.result || "");
+          const lines = text.split(/\r?\n/).filter((l) => l.trim());
+          if (lines.length < 2) {
+            showToast("CSV file has no data rows");
+            return;
+          }
+          const imported = [];
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i]);
+            if (!cols[0]) continue;
+            const rawPrice = String(cols[3] || "0").replace(/[^0-9.]/g, "");
+            const rawSale = String(cols[13] || "0").replace(/[^0-9.]/g, "");
+            const dealType = cols[12] === "Discount" ? "Discount" : "Free";
+            imported.push(normalizeItem({
+              id: "imp-" + Date.now() + "-" + i,
+              title: cols[0].trim(),
+              storefront: STOREFRONTS.includes(cols[1]) ? cols[1] : "Other",
+              genre: cols[2] || "",
+              priceMYR: parseFloat(rawPrice) || 0,
+              dealType,
+              salePriceMYR: dealType === "Discount" ? (parseFloat(rawSale) || 0) : 0,
+              status: ["Active", "Upcoming", "Expired"].includes(cols[4]) ? cols[4] : "Active",
+              startDate: cols[5] || "",
+              deadline: cols[6] || "No end date",
+              availability: cols[7] || "Available (Global / MY)",
+              claimed: String(cols[8] || "").trim().toLowerCase() === "yes",
+              lastChecked: cols[9] || new Date().toISOString().slice(0, 10),
+              claimUrl: cols[10] || "",
+              notes: cols[11] || ""
+            }));
+          }
+          if (!imported.length) {
+            showToast("No valid deal rows found");
+            return;
+          }
+          items = imported;
+          saveItems();
+          renderAll();
+          showToast(`Imported ${imported.length} deals`);
+        };
+        reader.readAsText(file);
+      }
+
+      async function pullFromSheet() {
+        const url = document.getElementById("syncUrlInput").value.trim();
+        if (!url.startsWith("https://")) {
+          showToast("Enter a valid https:// Apps Script URL first");
+          return;
+        }
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (Array.isArray(data.items) && data.items.length) {
+            items = data.items.map((it, idx) => normalizeItem({
+              id: "sheet-" + idx + "-" + Date.now(),
+              title: it.title || "Untitled",
+              dealType: it.dealType || "Free",
+              storefront: STOREFRONTS.includes(it.storefront) ? it.storefront : "Other",
+              genre: it.genre || "",
+              priceMYR: Number(it.priceMYR) || 0,
+              salePriceMYR: Number(it.salePriceMYR) || 0,
+              status: ["Active", "Upcoming", "Expired"].includes(it.status) ? it.status : "Active",
+              startDate: it.startDate || "",
+              deadline: it.deadline || "No end date",
+              availability: it.availability || "Available (Global / MY)",
+              claimed: Boolean(it.claimed),
+              lastChecked: it.lastChecked || new Date().toISOString().slice(0, 10),
+              claimUrl: it.claimUrl || "",
+              notes: it.notes || ""
+            }));
+            saveItems();
+            renderAll();
+            showToast(`Pulled ${items.length} rows from Google Sheet`);
+          } else {
+            showToast("Sheet returned 0 rows");
+          }
+        } catch (err) {
+          showToast("Sync failed: check your Apps Script deployment URL");
+        }
+      }
+
+      async function pushToSheet() {
+        const url = document.getElementById("syncUrlInput").value.trim();
+        if (!url.startsWith("https://")) {
+          showToast("Enter a valid https:// Apps Script URL first");
+          return;
+        }
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ items })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          showToast(`Pushed ${items.length} rows to Google Sheet`);
+        } catch (err) {
+          showToast("Push failed: check your Apps Script deployment URL");
+        }
+      }
+
+      // Event Listeners
+      document.getElementById("searchInput").addEventListener("input", renderRows);
+      document.getElementById("filterDealType").addEventListener("change", renderRows);
+      document.getElementById("filterStorefront").addEventListener("change", renderRows);
+      document.getElementById("filterStatus").addEventListener("change", renderRows);
+      document.getElementById("filterClaimed").addEventListener("change", renderRows);
+
+      document.getElementById("tableBody").addEventListener("click", handleRowAction);
+      document.getElementById("tableBody").addEventListener("change", handleRowChange);
+      document.getElementById("mobileCards").addEventListener("click", handleRowAction);
+      document.getElementById("mobileCards").addEventListener("change", handleRowChange);
+
+      document.getElementById("btnAddGiveaway").addEventListener("click", () => openEntryModal(null));
+      document.getElementById("btnCloseModal").addEventListener("click", closeEntryModal);
+      document.getElementById("btnCancelModal").addEventListener("click", closeEntryModal);
+      document.getElementById("fieldDealType").addEventListener("change", syncSalePriceFieldState);
+
+      document.getElementById("fieldUsdHelper").addEventListener("input", (e) => {
+        const usd = parseFloat(e.target.value);
+        if (!isNaN(usd) && usd >= 0) {
+          document.getElementById("fieldPriceMyr").value = (usd * USD_TO_MYR).toFixed(2);
+        }
+      });
+
+      document.getElementById("fieldSaleUsdHelper").addEventListener("input", (e) => {
+        const usd = parseFloat(e.target.value);
+        if (!isNaN(usd) && usd >= 0) {
+          document.getElementById("fieldSalePriceMyr").value = (usd * USD_TO_MYR).toFixed(2);
+        }
+      });
+
+      document.getElementById("entryForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("fieldId").value;
+        const today = new Date().toISOString().slice(0, 10);
+        const dealType = document.getElementById("fieldDealType").value;
+        const record = normalizeItem({
+          id: id || "g-" + Date.now(),
+          title: document.getElementById("fieldTitle").value.trim(),
+          dealType,
+          storefront: document.getElementById("fieldStorefront").value,
+          genre: document.getElementById("fieldGenre").value.trim(),
+          priceMYR: parseFloat(document.getElementById("fieldPriceMyr").value) || 0,
+          salePriceMYR: dealType === "Free" ? 0 : (parseFloat(document.getElementById("fieldSalePriceMyr").value) || 0),
+          status: document.getElementById("fieldStatus").value,
+          startDate: document.getElementById("fieldStartDate").value || today,
+          deadline: document.getElementById("fieldDeadline").value.trim() || "No end date",
+          availability: document.getElementById("fieldAvailability").value,
+          claimed: false,
+          lastChecked: today,
+          claimUrl: document.getElementById("fieldClaimUrl").value.trim(),
+          notes: document.getElementById("fieldNotes").value.trim()
+        });
+
+        if (id) {
+          const existing = items.find((i) => i.id === id);
+          if (existing) {
+            record.claimed = existing.claimed;
+            Object.assign(existing, record);
+          }
+          showToast(`Updated "${record.title}"`);
+        } else {
+          items.unshift(record);
+          showToast(`Added "${record.title}"`);
+        }
+
+        saveItems();
+        closeEntryModal();
+        renderAll();
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+      document.getElementById("csvImportInput").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          importCsvFile(e.target.files[0]);
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("btnResetDemo").addEventListener("click", () => {
+        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        saveItems();
+        renderAll();
+        showToast("Reset to default Malaysia deals & giveaways");
+      });
+
+      // Sync Modal
+      document.getElementById("btnSyncModal").addEventListener("click", () => {
+        document.getElementById("syncUrlInput").value = syncUrl;
+        document.getElementById("syncModal").classList.remove("hidden");
+      });
+      document.getElementById("btnCloseSyncModal").addEventListener("click", () => {
+        document.getElementById("syncModal").classList.add("hidden");
+      });
+      document.getElementById("btnSaveSyncUrl").addEventListener("click", () => {
+        const val = document.getElementById("syncUrlInput").value.trim();
+        saveSyncUrl(val);
+        showToast("Sync URL saved");
+      });
+      document.getElementById("btnPullFromSheet").addEventListener("click", pullFromSheet);
+      document.getElementById("btnPushToSheet").addEventListener("click", pushToSheet);
+
+      document.getElementById("btnCopyAppsScript").addEventListener("click", () => {
+        const text = document.getElementById("appsScriptSnippet").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("Apps Script copied")).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Apps Script copied");
+        } catch (e) {
+          showToast("Copy failed—select code manually");
+        }
+        document.body.removeChild(ta);
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
